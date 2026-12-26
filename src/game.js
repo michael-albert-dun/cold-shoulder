@@ -157,6 +157,11 @@ function sideName(side, capital) {
   return capital ? "The opponent" : "the opponent";
 }
 
+function tileName(k) {
+  const name = state.colours[k].name;
+  return `${/^[aeiou]/.test(name) ? "an" : "a"} ${name} tile`;
+}
+
 function solverFor(setup) {
   const id = JSON.stringify(setup);
   if (!solvers.has(id)) {
@@ -377,13 +382,13 @@ function renderTurn() {
   }
   if (state.over) {
     text.innerHTML = "";
-    text.textContent = state.outcome.reason === "stuck" ? `${sideName(state.outcome.loser, true)} ${state.outcome.loser === state.youSide && state.settings.opponent !== "human" ? "were" : "was"} dealt ${state.colours[state.outcome.colour].name}` : "Game over";
+    text.textContent = state.outcome.reason === "stuck" ? `${sideName(state.outcome.loser, true)} drew ${tileName(state.outcome.colour)}` : "Game over";
     return;
   }
   const name = state.dealt ? state.colours[state.dealt].name : "";
   const who = sideName(state.mover, true);
   if (state.thinking) {
-    text.textContent = `${who} ${who === "You" ? "are" : "is"} dealt ${name}`;
+    text.textContent = `${who} drew ${tileName(state.dealt)}`;
     const small = document.createElement("small");
     small.textContent = "thinking\u2026";
     text.appendChild(small);
@@ -418,8 +423,7 @@ function renderResult() {
       headline.textContent = winner === state.youSide ? "You win" : "You lose";
       headline.className = winner === state.youSide ? "win" : "lose";
     }
-    const verb = !human2 && o.loser === state.youSide ? "were" : "was";
-    detail.textContent = `${sideName(o.loser, true)} ${verb} dealt ${state.colours[o.colour].name} and it has nowhere to go.`;
+    detail.textContent = `${sideName(o.loser, true)} drew ${tileName(o.colour)} and it has nowhere to go.`;
   }
   box.append(headline, detail);
 }

@@ -1,12 +1,12 @@
 # Cold Shoulder
 
-A two-player colouring game with chance. Both players know the pool of coloured digits. On your turn you are dealt
+A two-player colouring game with chance. Both players know the pool of coloured digits. On your turn you draw
 one at random from what is left and must put it on an empty cell that does not touch (corners included) a cell of
 the same colour.
 
-- If the digit you are dealt has nowhere to go, you lose.
+- If the digit you draw has nowhere to go, you lose.
 - If the board fills, it is a tie.
-- A colour with copies left but no legal cell anywhere is dead: whoever is dealt one loses.
+- A colour with copies left but no legal cell anywhere is dead: whoever draws one loses.
 
 The default is the 4x4 board with the pool 3,3,3,3,2,2 (four colours with three copies, shown bright, and two with
 two copies, shown light and dark grey). 3x3 is available, as are other pools, a custom pool, and a fully random
@@ -31,7 +31,7 @@ Settings are kept in `localStorage` (`coldshoulder.settings.v1`). URL parameters
 
 `src/engine.js` is DOM-free. The clever opponent maximises expected score (win +1, tie 0, loss -1) with ties between
 equal cells broken at random. With 8 or fewer empty cells it solves the position exactly (expectimax over the random
-deal, memoised up to the 8 board symmetries and relabelling of interchangeable colours). Above that it picks the cell
+draw, memoised up to the 8 board symmetries and relabelling of interchangeable colours). Above that it picks the cell
 with the best average over 24,000 random playouts, which loses well under 0.01 of score per move against exact play in
 the calibration runs. Constants are at the end of `src/config.js`.
 
