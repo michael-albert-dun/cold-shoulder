@@ -342,7 +342,7 @@ function renderPool() {
     const chip = document.createElement("span");
     chip.className = "chip";
     const left = finite ? state.game.rem[k] : null;
-    if (finite && left === 0 && state.dealt !== k) chip.classList.add("is-empty");
+    if (finite && left === 0) chip.classList.add("is-empty");
     if (state.dealt === k && !state.over) chip.classList.add("is-dealt");
     if (dead.includes(k) && (!finite || left > 0)) chip.classList.add("is-dead");
     const dot = document.createElement("span");
@@ -351,9 +351,9 @@ function renderPool() {
     dot.textContent = state.settings.numbers ? String(c.number) : "";
     chip.appendChild(dot);
     const label = document.createElement("span");
-    label.textContent = finite ? `\u00d7${left + (state.dealt === k ? 1 : 0)}` : "";
+    label.textContent = finite ? `\u00d7${left}` : "";
     if (finite) chip.appendChild(label);
-    chip.title = finite ? `${c.name}: ${left + (state.dealt === k ? 1 : 0)} left` : c.name;
+    chip.title = finite ? `${c.name}: ${left} left` : c.name;
     chip.setAttribute("aria-label", chip.title);
     elements.pool.appendChild(chip);
   }
