@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cold Shoulder</title>
+  <link rel="stylesheet" href="styles.css?v=20261227a">
+  <script src="src/config.js?v=20261227a" defer></script>
+  <script src="src/engine.js?v=20261227a" defer></script>
+  <script src="src/game.js?v=20261227a" defer></script>
+</head>
+
+<body>
+  <main class="app">
+    <section class="play-area" aria-labelledby="title">
+      <button id="settings-button" class="corner-button settings-button" type="button" aria-expanded="false"
+        aria-controls="settings-panel" aria-label="Settings">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <button id="info-button" class="info-button" type="button" aria-expanded="false" aria-controls="info-panel"
+        aria-label="How to play">i</button>
+
+      <aside id="settings-panel" class="settings-panel" hidden>
+        <fieldset>
+          <legend>Board</legend>
+          <div id="size-options" class="option-row"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Digits</legend>
+          <div class="option-row">
+            <label><input type="radio" name="mode" value="pool"> Known pool</label>
+            <label><input type="radio" name="mode" value="random"> Fully random</label>
+          </div>
+          <div id="pool-controls" class="stack">
+            <select id="pool-select" aria-label="Pool profile"></select>
+            <input id="pool-custom" type="text" inputmode="numeric" autocomplete="off" spellcheck="false"
+              placeholder="e.g. 3,3,3,3,2,2" aria-label="Custom pool: copies of each colour" hidden>
+            <p id="pool-note" class="note"></p>
+          </div>
+          <div id="random-controls" class="stack" hidden>
+            <label class="inline">Colours <select id="colour-count" aria-label="Number of colours"></select></label>
+            <p class="note">Every digit is a fresh uniform draw from the colours; nothing runs out.</p>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Opponent</legend>
+          <div class="option-row">
+            <label><input type="radio" name="opponent" value="clever"> Clever</label>
+            <label><input type="radio" name="opponent" value="random"> Random</label>
+            <label><input type="radio" name="opponent" value="human"> A person</label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Who goes first</legend>
+          <div class="option-row">
+            <label><input type="radio" name="first" value="me"> Me</label>
+            <label><input type="radio" name="first" value="opp"> Them</label>
+            <label><input type="radio" name="first" value="alternate"> Alternate</label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Display</legend>
+          <label><input id="show-numbers" type="checkbox"> Numbers on the colours</label>
+          <label><input id="show-hints" type="checkbox"> Hints: legal cells and dead colours</label>
+        </fieldset>
+      </aside>
+
+      <aside id="info-panel" class="info-panel" hidden>
+        <h2>How to play</h2>
+        <ul class="rules-list">
+          <li>Both players know the pool of coloured digits. On your turn you are dealt one at random from what is left.</li>
+          <li>Put it on an empty cell that does not touch a cell of the same colour, corners included.</li>
+          <li>If your digit has nowhere to go, you lose. If the board fills, it is a tie.</li>
+          <li>A colour with copies left but no legal cell anywhere is dead: whoever is dealt one loses.</li>
+          <li>In the fully random version there is no pool: every digit is a fresh draw from the colours.</li>
+        </ul>
+        <div class="example-columns" aria-label="Examples">
+          <div>
+            <span>fine</span>
+            <div id="example-valid" class="example-grid" aria-label="A legal cell"></div>
+          </div>
+          <div>
+            <span>touching</span>
+            <div id="example-invalid" class="example-grid" aria-label="An illegal cell"></div>
+          </div>
+        </div>
+      </aside>
+
+      <div class="masthead">
+        <h1 id="title" class="title-hint" tabindex="0"
+          data-hint="Never sit a colour next to its own kind, and don't get stuck.">Cold Shoulder</h1>
+      </div>
+
+      <div id="turn-strip" class="turn-strip" aria-live="polite">
+        <span id="dealt-swatch" class="dealt-swatch" aria-hidden="true"></span>
+        <span id="turn-text" class="turn-text"></span>
+      </div>
+
+      <div id="board" class="board" aria-label="Board"></div>
+
+      <div id="pool" class="pool" aria-label="Digits left in the pool"></div>
+
+      <div id="result" class="result" aria-live="polite"></div>
+
+      <div class="toolbar" aria-label="Game controls">
+        <button id="new-button" type="button">New game</button>
+      </div>
+      <p id="tally" class="tally"></p>
+    </section>
+  </main>
+</body>
+
+</html>
