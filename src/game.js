@@ -334,6 +334,8 @@ function renderBoard() {
 }
 
 function renderPool() {
+  // Nine colours need a second row, so reserve it up front.
+  elements.pool.style.setProperty("--pool-rows", state.colours.length - 1 > 6 ? 2 : 1);
   const finite = !!state.setup.counts;
   const dead = state.settings.hints && !state.over ? CS.deadColours(state.game) : [];
   elements.pool.textContent = "";
@@ -399,7 +401,6 @@ function renderTurn() {
 function renderResult() {
   const box = elements.result;
   box.textContent = "";
-  box.classList.toggle("is-over", state.over);
   elements.newButton.classList.toggle("is-attention", state.over);
   if (!state.over) return;
   const o = state.outcome;
