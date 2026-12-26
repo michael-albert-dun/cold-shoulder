@@ -407,7 +407,6 @@ h1 {
 .tile.is-legal {
   cursor: pointer;
   border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 14%, var(--tile));
 }
 
 /* A small dot of the dealt colour with a dark rim, so that the pale greys read against a pale board. */
