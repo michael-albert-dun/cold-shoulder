@@ -1,0 +1,51 @@
+0 games already saved, 180000 to play on 6 workers; saving to results/blind.txt
+1433/180000 games in 1.0 min, about 125 min left
+  score corner/edge/interior:  draw-one +0.087/+0.075/+0.131 (160)  ahead-same +0.063/+0.076/+0.158 (158)  ahead-differ -0.094/-0.025/+0.075 (159)
+14251/180000 games in 10.0 min, about 116 min left
+  score corner/edge/interior:  draw-one +0.022/+0.083/+0.054 (1584)  ahead-same +0.092/+0.093/+0.121 (1584)  ahead-differ +0.088/+0.097/+0.082 (1582)
+28262/180000 games in 20.0 min, about 107 min left
+  score corner/edge/interior:  draw-one +0.047/+0.084/+0.091 (3141)  ahead-same +0.096/+0.103/+0.111 (3139)  ahead-differ +0.087/+0.073/+0.091 (3139)
+42649/180000 games in 30.0 min, about 97 min left
+  score corner/edge/interior:  draw-one +0.039/+0.052/+0.068 (4739)  ahead-same +0.091/+0.104/+0.096 (4739)  ahead-differ +0.083/+0.078/+0.100 (4738)
+57118/180000 games in 40.0 min, about 86 min left
+  score corner/edge/interior:  draw-one +0.042/+0.053/+0.072 (6347)  ahead-same +0.081/+0.101/+0.099 (6346)  ahead-differ +0.092/+0.083/+0.099 (6345)
+71856/180000 games in 50.0 min, about 75 min left
+  score corner/edge/interior:  draw-one +0.044/+0.056/+0.073 (7984)  ahead-same +0.082/+0.097/+0.100 (7984)  ahead-differ +0.094/+0.090/+0.110 (7983)
+86529/180000 games in 60.0 min, about 65 min left
+  score corner/edge/interior:  draw-one +0.039/+0.055/+0.069 (9615)  ahead-same +0.078/+0.103/+0.102 (9614)  ahead-differ +0.093/+0.092/+0.106 (9614)
+100791/180000 games in 70.0 min, about 55 min left
+  score corner/edge/interior:  draw-one +0.042/+0.062/+0.073 (11199)  ahead-same +0.078/+0.108/+0.105 (11199)  ahead-differ +0.093/+0.096/+0.110 (11198)
+115129/180000 games in 80.0 min, about 45 min left
+  score corner/edge/interior:  draw-one +0.046/+0.060/+0.070 (12793)  ahead-same +0.076/+0.103/+0.097 (12791)  ahead-differ +0.092/+0.097/+0.107 (12791)
+129763/180000 games in 90.0 min, about 35 min left
+  score corner/edge/interior:  draw-one +0.041/+0.059/+0.068 (14419)  ahead-same +0.074/+0.099/+0.099 (14418)  ahead-differ +0.088/+0.092/+0.105 (14417)
+144471/180000 games in 100.0 min, about 25 min left
+  score corner/edge/interior:  draw-one +0.040/+0.059/+0.072 (16053)  ahead-same +0.077/+0.095/+0.096 (16052)  ahead-differ +0.086/+0.088/+0.104 (16052)
+159113/180000 games in 110.0 min, about 14 min left
+  score corner/edge/interior:  draw-one +0.042/+0.060/+0.071 (17680)  ahead-same +0.079/+0.096/+0.096 (17679)  ahead-differ +0.087/+0.089/+0.101 (17678)
+173805/180000 games in 120.0 min, about 4 min left
+  score corner/edge/interior:  draw-one +0.042/+0.060/+0.074 (19312)  ahead-same +0.078/+0.092/+0.096 (19312)  ahead-differ +0.088/+0.089/+0.102 (19311)
+180000/180000 games in 124.3 min
+  score corner/edge/interior:  draw-one +0.043/+0.062/+0.074 (20000)  ahead-same +0.079/+0.094/+0.096 (20000)  ahead-differ +0.087/+0.088/+0.102 (20000)
+
+draw one (20000 deals)
+  corner    first player win  50.0% tie   4.4% loss  45.7%   score +0.043 +- 0.007
+  edge      first player win  50.5% tie   5.2% loss  44.3%   score +0.062 +- 0.007
+  interior  first player win  50.6% tie   6.2% loss  43.2%   score +0.074 +- 0.007
+  corner minus edge      -0.019 +- 0.009
+  edge minus interior  -0.012 +- 0.009
+  interior minus corner    +0.031 +- 0.009
+look one ahead, first two colours the same (20000 deals)
+  corner    first player win  50.8% tie   6.2% loss  42.9%   score +0.079 +- 0.007
+  edge      first player win  51.7% tie   6.0% loss  42.3%   score +0.094 +- 0.007
+  interior  first player win  50.8% tie   8.1% loss  41.1%   score +0.096 +- 0.007
+  corner minus edge      -0.015 +- 0.008
+  edge minus interior  -0.002 +- 0.008
+  interior minus corner    +0.017 +- 0.008
+look one ahead, first two colours different (20000 deals)
+  corner    first player win  51.2% tie   6.3% loss  42.5%   score +0.087 +- 0.007
+  edge      first player win  50.9% tie   7.1% loss  42.0%   score +0.088 +- 0.007
+  interior  first player win  50.9% tie   8.3% loss  40.7%   score +0.102 +- 0.007
+  corner minus edge      -0.002 +- 0.008
+  edge minus interior  -0.013 +- 0.008
+  interior minus corner    +0.015 +- 0.008

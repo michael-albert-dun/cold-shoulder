@@ -1,0 +1,40 @@
+0 sequences already saved, 200000 to do, 6 workers
+115540 of 200000 done, about 7 min left
+
+200000 sequences (standard error at most 0.11 points)
+first player, best first move:  win 52.03%  tie 3.69%  loss 44.29%
+first move makes no difference: 79.87%  (always win 34.85, always tie 0.73, always loss 44.29)
+
+opening       win%    tie%   loss%  is best%  only best%
+corner       43.27    3.10   53.63     89.45        4.88
+edge         42.06    3.26   54.67     87.77        0.63
+interior     43.93    3.95   52.12     90.70        6.44
+
+outcome after corner, edge, interior:
+  L  L  L   44.29%
+  L  L  T    1.31%
+  L  L  W    4.28%
+  L  T  L    0.17%
+  L  T  T    0.30%
+  L  T  W    0.42%
+  L  W  L    0.25%
+  L  W  T    0.06%
+  L  W  W    2.55%
+  T  L  L    0.81%
+  T  L  T    0.15%
+  T  L  W    0.08%
+  T  T  L    0.21%
+  T  T  T    0.73%
+  T  T  W    0.35%
+  T  W  L    0.05%
+  T  W  T    0.09%
+  T  W  W    0.63%
+  W  L  L    3.09%
+  W  L  T    0.13%
+  W  L  W    0.54%
+  W  T  L    0.44%
+  W  T  T    0.41%
+  W  T  W    0.23%
+  W  W  L    2.81%
+  W  W  T    0.77%
+  W  W  W   34.85%
