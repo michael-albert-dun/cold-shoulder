@@ -36,6 +36,11 @@ with the best average over 24,000 random playouts, which loses well under 0.01 o
 the calibration runs. When tiles can be seen ahead it uses playouts throughout, starting each with the
 visible tiles; its strength in that case (and with the default bag) has not been measured. Constants are at the end of `src/config.js`.
 
+With pick-from-three (`deal=three`) it solves exactly from 8 empty cells, on a bit-mask version of the position
+(typically under half a second, occasionally a second or two on a 4x4 board). Above that it takes the move with the
+best average over 20,000 random games. In `experiments/mcts`, most of the measured strength of the computer player came
+from the exact endgame.
+
 ## Tests and experiments
 
 ```sh

@@ -513,69 +513,235 @@ const ColdShoulder = (() => {
     return moves;
   }
 
-  function bagWithout(state, row) {
-    const bag = copyState(state);
-    if (bag.setup.counts) {
-      for (const k of row) if (k) bag.rem[k] -= 1;
-    }
-    return bag;
+  // Bit-mask form of a choose-from-three position, for speed: the empty cells and, per colour, the cells it may no
+  // longer use, the copies showing in the row and the copies still to be drawn. Scores are +1 win, 0 tie, -1 loss
+  // for the mover, in expectation.
+  const bits = (m) => {
+    let n = 0;
+    for (; m; m &= m - 1) n += 1;
+    return n;
+  };
+
+  const tables = new Map();
+  function choiceTables(n) {
+    if (tables.has(n)) return tables.get(n);
+    const g = geometry(n);
+    const nb = g.adj.map((list) => list.reduce((m, c) => m | (1 << c), 0));
+    // The image of a mask under each board symmetry, low and high byte.
+    const sym = g.syms.map((perm) =>
+      [0, 8].map((offset) => {
+        const table = new Int32Array(256);
+        for (let b = 0; b < 256; b += 1) {
+          for (let i = 0; i < g.cells; i += 1) {
+            const from = perm[i] - offset;
+            if (from >= 0 && from < 8 && b & (1 << from)) table[b] |= 1 << i;
+          }
+        }
+        return table;
+      })
+    );
+    const t = { cells: g.cells, nb, sym };
+    tables.set(n, t);
+    return t;
   }
 
-  // Exact value for the mover (+1 win, 0 tie, -1 loss, in expectation). Only for nearly full or 3x3 boards.
+  function choicePosition(state, row) {
+    const { K, counts, n } = state.setup;
+    const p = {
+      ...choiceTables(n),
+      K,
+      finite: !!counts,
+      empty: 0,
+      blk: new Int32Array(K),
+      hand: new Int32Array(K),
+      left: new Int32Array(K),
+      rowSize: 0,
+      leftTotal: 0,
+    };
+    for (let c = 0; c < p.cells; c += 1) {
+      const v = state.board[c];
+      if (v === 0) p.empty |= 1 << c;
+      else p.blk[v - 1] |= p.nb[c];
+    }
+    for (const k of row) {
+      if (!k) continue;
+      p.hand[k - 1] += 1;
+      p.rowSize += 1;
+    }
+    for (let k = 0; k < K; k += 1) {
+      p.left[k] = p.finite ? state.rem[k + 1] - p.hand[k] : 1;
+      p.leftTotal += p.left[k];
+    }
+    return p;
+  }
+
+  // Exact search. memo may be shared between calls on the same setup.
+  function choiceSearch(p, memo) {
+    const { K, nb, sym, cells } = p;
+    const sig = new Int32Array(K);
+    const best = new Int32Array(K + 1);
+    const cur = new Int32Array(K + 1);
+
+    // Colours are interchangeable and the board has 8 symmetries: take the least description, then hash it.
+    function key() {
+      // Matching up mirror images only repays its cost higher up the tree.
+      const symmetries = bits(p.empty) >= 7 ? 8 : 1;
+      for (let s = 0; s < symmetries; s += 1) {
+        const lo = sym[s][0];
+        const hi = sym[s][1];
+        for (let k = 0; k < K; k += 1) {
+          const m = p.empty & p.blk[k];
+          const v = ((p.finite ? p.left[k] : 0) << 21) | (p.hand[k] << 16) | lo[m & 255] | hi[m >> 8];
+          let i = k;
+          while (i > 0 && sig[i - 1] > v) {
+            sig[i] = sig[i - 1];
+            i -= 1;
+          }
+          sig[i] = v;
+        }
+        cur[0] = lo[p.empty & 255] | hi[p.empty >> 8];
+        cur.set(sig, 1);
+        let less = s === 0;
+        for (let i = 0; !less && i <= K; i += 1) {
+          if (cur[i] > best[i]) break;
+          less = cur[i] < best[i];
+        }
+        if (less) best.set(cur);
+      }
+      let h1 = 0x811c9dc5;
+      let h2 = 0x243f6a88;
+      for (let i = 0; i <= K; i += 1) {
+        h1 = Math.imul(h1 ^ best[i], 0x01000193);
+        h2 = Math.imul(h2 ^ best[i], 0x5bd1e995);
+        h2 ^= h2 >>> 15;
+      }
+      return (h1 >>> 0) * 2097152 + (h2 >>> 11);
+    }
+
+    function value() {
+      const empty = p.empty;
+      if (!empty || !p.rowSize) return 0;
+      if (!(empty & (empty - 1))) {
+        // One cell left: filling it ties.
+        for (let k = 0; k < K; k += 1) if (p.hand[k] && empty & ~p.blk[k]) return 0;
+        return -1;
+      }
+      const id = key();
+      const hit = memo.get(id);
+      if (hit !== undefined) return hit;
+      let top = -1;
+      for (let k = 0; k < K && top < 1; k += 1) {
+        if (!p.hand[k]) continue;
+        for (let m = empty & ~p.blk[k]; m && top < 1; m &= m - 1) {
+          const score = after(k, 31 - Math.clz32(m & -m), top);
+          if (score > top) top = score;
+        }
+      }
+      if (memo.size > 3000000) memo.clear();
+      memo.set(id, top);
+      return top;
+    }
+
+    // Value of playing colour index k on cell c, averaged over the draw. May stop early, returning an upper bound,
+    // once it is clear that the value is no more than alpha.
+    function after(k, c, alpha) {
+      const blocked = p.blk[k];
+      p.empty ^= 1 << c;
+      p.blk[k] |= nb[c];
+      p.hand[k] -= 1;
+      p.rowSize -= 1;
+      let result = 0;
+      if (p.empty) {
+        const total = p.finite ? p.leftTotal : K;
+        if (!total) {
+          result = -value();
+        } else {
+          let sum = 0;
+          let unseen = total;
+          for (let j = 0; j < K; j += 1) {
+            const weight = p.finite ? p.left[j] : 1;
+            if (!weight) continue;
+            p.hand[j] += 1;
+            p.rowSize += 1;
+            if (p.finite) {
+              p.left[j] -= 1;
+              p.leftTotal -= 1;
+            }
+            sum -= weight * value();
+            p.hand[j] -= 1;
+            p.rowSize -= 1;
+            if (p.finite) {
+              p.left[j] += 1;
+              p.leftTotal += 1;
+            }
+            unseen -= weight;
+            if ((sum + unseen) / total <= alpha) break;
+          }
+          result = (sum + unseen) / total;
+        }
+      }
+      p.empty ^= 1 << c;
+      p.blk[k] = blocked;
+      p.hand[k] += 1;
+      p.rowSize += 1;
+      return result;
+    }
+
+    return { value, after, cells };
+  }
+
+  // Exact value for the mover. Practical for 3x3 boards, or 4x4 boards with eight or nine empty cells.
   function choiceValue(state, row, memo = new Map()) {
-    const g = geometry(state.setup.n);
-    const showing = row.filter(Boolean).sort();
-    if (emptyCount(state.board) === 0 || showing.length === 0) return 0;
-    let key = null;
-    for (const perm of g.syms) {
-      let s = "";
-      for (let i = 0; i < g.cells; i += 1) s += state.board[perm[i]];
-      if (key === null || s < key) key = s;
-    }
-    key += `|${state.rem.join()}|${showing.join()}`;
-    const hit = memo.get(key);
-    if (hit !== undefined) return hit;
-    const moves = choiceMoves(state, showing);
-    let best = -1;
-    for (const m of moves) {
-      const score = choiceAfter(state, showing, m, memo);
-      if (score > best) best = score;
-      if (best >= 1) break;
-    }
-    memo.set(key, best);
-    return best;
+    return choiceSearch(choicePosition(state, row), memo).value();
   }
 
-  // Value to the mover of making move m, averaged over the draw that tops the row up.
-  function choiceAfter(state, row, m, memo) {
-    const next = copyState(state);
-    place(next, m.cell, m.colour);
-    const left = row.slice();
-    left.splice(left.indexOf(m.colour), 1);
-    const bag = bagWithout(next, left);
-    let total = 0;
-    let sum = 0;
-    for (let k = 1; k <= state.setup.K; k += 1) {
-      const weight = state.setup.counts ? bag.rem[k] : 1;
-      if (!weight) continue;
-      total += weight;
-      sum -= weight * choiceValue(next, left.concat(k), memo);
-    }
-    return total ? sum / total : -choiceValue(next, left, memo);
-  }
-
-  // One game of random moves from a position, scored for the side about to move.
-  function choicePlayout(state, row, rand) {
+  // One game of random moves (each colour showing and legal cell equally likely), scored for the side about to move.
+  function choicePlayout(p, rand) {
+    const { K, nb, blk, hand, left } = p;
+    let empty = p.empty;
+    let rowSize = p.rowSize;
+    let leftTotal = p.leftTotal;
     let turn = 1;
     for (;;) {
-      if (emptyCount(state.board) === 0 || !row.some(Boolean)) return 0;
-      const moves = choiceMoves(state, row);
-      if (moves.length === 0) return -turn;
-      const m = moves[Math.floor(rand() * moves.length)];
-      place(state, m.cell, m.colour);
-      const slot = row.indexOf(m.colour);
-      row[slot] = 0;
-      row[slot] = drawColour(bagWithout(state, row), rand);
+      if (!empty || !rowSize) return 0;
+      let moves = 0;
+      for (let k = 0; k < K; k += 1) if (hand[k]) moves += bits(empty & ~blk[k]);
+      if (!moves) return -turn;
+      let r = Math.floor(rand() * moves);
+      let k = 0;
+      let m = 0;
+      for (; ; k += 1) {
+        if (!hand[k]) continue;
+        m = empty & ~blk[k];
+        const here = bits(m);
+        if (r < here) break;
+        r -= here;
+      }
+      while (r > 0) {
+        m &= m - 1;
+        r -= 1;
+      }
+      const c = 31 - Math.clz32(m & -m);
+      empty ^= 1 << c;
+      blk[k] |= nb[c];
+      hand[k] -= 1;
+      rowSize -= 1;
+      if (leftTotal) {
+        let j = 0;
+        if (p.finite) {
+          let d = rand() * leftTotal;
+          while (d >= left[j]) {
+            d -= left[j];
+            j += 1;
+          }
+          left[j] -= 1;
+          leftTotal -= 1;
+        } else {
+          j = Math.floor(rand() * K);
+        }
+        hand[j] += 1;
+        rowSize += 1;
+      }
       turn = -turn;
     }
   }
@@ -589,22 +755,43 @@ const ColdShoulder = (() => {
     if (moves.length === 0) return null;
     const exact = emptyCount(state.board) <= exactLimit;
     const per = Math.max(20, Math.floor((opts.playouts || 6000) / moves.length));
-    const memo = new Map();
+    const p = choicePosition(state, row);
+    const search = exact ? choiceSearch(p, new Map()) : null;
+    const trial = { ...p, blk: p.blk.slice(), hand: p.hand.slice(), left: p.left.slice() };
     let best = [];
     let bestScore = -Infinity;
     for (const m of moves) {
+      const k = m.colour - 1;
       let score = 0;
       if (exact) {
-        score = choiceAfter(state, row.filter(Boolean), m, memo);
+        score = search.after(k, m.cell, bestScore - 1e-9);
       } else {
         for (let i = 0; i < per; i += 1) {
-          const next = copyState(state);
-          place(next, m.cell, m.colour);
-          const left = row.slice();
-          const slot = left.indexOf(m.colour);
-          left[slot] = 0;
-          left[slot] = drawColour(bagWithout(next, left), rand);
-          score -= choicePlayout(next, left, rand);
+          trial.blk.set(p.blk);
+          trial.hand.set(p.hand);
+          trial.left.set(p.left);
+          trial.empty = p.empty ^ (1 << m.cell);
+          trial.blk[k] |= p.nb[m.cell];
+          trial.hand[k] -= 1;
+          trial.rowSize = p.rowSize - 1;
+          trial.leftTotal = p.leftTotal;
+          if (trial.leftTotal) {
+            let j = 0;
+            if (p.finite) {
+              let d = rand() * trial.leftTotal;
+              while (d >= trial.left[j]) {
+                d -= trial.left[j];
+                j += 1;
+              }
+              trial.left[j] -= 1;
+              trial.leftTotal -= 1;
+            } else {
+              j = Math.floor(rand() * p.K);
+            }
+            trial.hand[j] += 1;
+            trial.rowSize += 1;
+          }
+          score -= choicePlayout(trial, rand);
         }
         score /= per;
       }

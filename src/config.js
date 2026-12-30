@@ -46,7 +46,7 @@ const DEFAULT_SETTINGS = {
 
 const AI_THINK_MS = 650;
 const AI_SHOW_CHOICE_MS = 450; // how long the computer's chosen tile is marked before it is placed
-const CHOICE_PLAYOUTS = 6000;
-const CHOICE_EXACT_EMPTIES = 4;
+const CHOICE_PLAYOUTS = 20000;
+const CHOICE_EXACT_EMPTIES = 8;
 const EXACT_EMPTIES = 8; // the clever opponent solves positions with at most this many empty cells exactly
 const SAMPLE_PLAYOUTS = 24000; // and above that picks the cell with the best score over this many random playouts
