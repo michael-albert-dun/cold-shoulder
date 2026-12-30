@@ -40,6 +40,7 @@ const DEFAULT_SETTINGS = {
   ahead: 0, // how many tiles after the current one both players can see: 0, 1 or 2
   numbers: false,
   hints: true,
+  prompts: false, // text beside the drawn tile saying whose move it is
 };
 
 const AI_THINK_MS = 650;

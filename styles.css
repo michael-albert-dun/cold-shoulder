@@ -352,6 +352,15 @@ h1 {
   line-height: 1.25;
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .turn-text small {
   display: block;
   color: var(--muted);

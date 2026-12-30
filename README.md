@@ -25,7 +25,7 @@ Then open <http://127.0.0.1:4177/>.
 
 Settings are kept in `localStorage` (`coldshoulder.settings.v2`). URL parameters override them:
 `size=3|4`, `pool=3,3,3,3,2,2`, `mode=pool|random`, `colours=6` (fully random), `opponent=clever|random|human`,
-`first=me|opp|alternate`, `ahead=0|1|2`, `numbers=1`, `hints=0`.
+`first=me|opp|alternate`, `ahead=0|1|2`, `numbers=1`, `hints=0`, `prompts=1`.
 
 ## The clever opponent
 

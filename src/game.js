@@ -19,6 +19,7 @@ const elements = {
   colourCount: document.querySelector("#colour-count"),
   showNumbers: document.querySelector("#show-numbers"),
   showHints: document.querySelector("#show-hints"),
+  showPrompts: document.querySelector("#show-prompts"),
   board: document.querySelector("#board"),
   pool: document.querySelector("#pool"),
   dealtSwatch: document.querySelector("#dealt-swatch"),
@@ -75,6 +76,7 @@ function sanitize(raw) {
   s.ahead = [0, 1, 2].includes(Number(s.ahead)) ? Number(s.ahead) : 0;
   s.numbers = !!s.numbers;
   s.hints = !!s.hints;
+  s.prompts = !!s.prompts;
   return s;
 }
 
@@ -90,6 +92,7 @@ function settingsFromUrl() {
   if (p.has("ahead")) o.ahead = Number(p.get("ahead"));
   if (p.has("numbers")) o.numbers = p.get("numbers") === "1";
   if (p.has("hints")) o.hints = p.get("hints") !== "0";
+  if (p.has("prompts")) o.prompts = p.get("prompts") === "1";
   return o;
 }
 
@@ -393,6 +396,8 @@ function renderTurn() {
   renderUpcoming();
   const swatch = elements.dealtSwatch;
   const text = elements.turnText;
+  // Switched off, the prompts are only hidden from view: screen readers still announce them.
+  text.classList.toggle("visually-hidden", !state.settings.prompts);
   if (state.dealt) {
     swatchStyle(swatch, state.dealt);
     swatch.textContent = state.settings.numbers ? String(state.colours[state.dealt].number) : "";
@@ -527,6 +532,7 @@ function renderSettings() {
   elements.colourCount.value = String(s.colours);
   elements.showNumbers.checked = s.numbers;
   elements.showHints.checked = s.hints;
+  elements.showPrompts.checked = s.prompts;
   renderPoolNote(parsePool(isPreset ? s.pool : elements.poolCustom.value));
 }
 
@@ -631,6 +637,11 @@ function wireSettings() {
   elements.colourCount.addEventListener("change", () => changeSettings({ colours: Number(elements.colourCount.value) }));
   elements.showNumbers.addEventListener("change", () => {
     state.settings.numbers = elements.showNumbers.checked;
+    saveSettings();
+    render();
+  });
+  elements.showPrompts.addEventListener("change", () => {
+    state.settings.prompts = elements.showPrompts.checked;
     saveSettings();
     render();
   });
