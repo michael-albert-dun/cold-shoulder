@@ -1,0 +1,60 @@
+pool 3,3,2,1
+  best vs best           first player: win 0.8548  tie 0.0206  loss 0.1246   (0.4 s)
+  best (1st) vs random   first player: win 0.9984  tie 0.0002  loss 0.0014   (0.4 s)
+  random (1st) vs best   first player: win 0.0508  tie 0.0028  loss 0.9463   (0.4 s)
+  random vs random       first player: win 0.5485  tie 0.0187  loss 0.4328   (0.4 s)
+pool 2,2,2,1,1,1
+  best vs best           first player: win 0.0365  tie 0.5206  loss 0.4429   (0.6 s)
+  best (1st) vs random   first player: win 0.7424  tie 0.1417  loss 0.1159   (0.8 s)
+  random (1st) vs best   first player: win 0.0002  tie 0.0007  loss 0.9991   (0.7 s)
+  random vs random       first player: win 0.0589  tie 0.3014  loss 0.6397   (0.7 s)
+pool 2,2,2,2,1
+  best vs best           first player: win 0.0857  tie 0.3079  loss 0.6063   (0.3 s)
+  best (1st) vs random   first player: win 0.8703  tie 0.0473  loss 0.0824   (0.3 s)
+  random (1st) vs best   first player: win 0.0002  tie 0.0004  loss 0.9994   (0.3 s)
+  random vs random       first player: win 0.1027  tie 0.1111  loss 0.7862   (0.3 s)
+pool 3,2,1,1,1,1
+  best vs best           first player: win 0.8929  tie 0.0127  loss 0.0944   (0.7 s)
+  best (1st) vs random   first player: win 0.9976  tie 0.0004  loss 0.0020   (0.7 s)
+  random (1st) vs best   first player: win 0.0287  tie 0.0013  loss 0.9699   (0.8 s)
+  random vs random       first player: win 0.2379  tie 0.1853  loss 0.5768   (0.6 s)
+pool 3,2,2,1,1
+  best vs best           first player: win 0.9579  tie 0.0000  loss 0.0421   (1.0 s)
+  best (1st) vs random   first player: win 0.9993  tie 0.0001  loss 0.0006   (1.2 s)
+  random (1st) vs best   first player: win 0.0294  tie 0.0013  loss 0.9692   (1.1 s)
+  random vs random       first player: win 0.3493  tie 0.0984  loss 0.5523   (1.0 s)
+pool 3,3,1,1,1
+  best vs best           first player: win 0.5988  tie 0.0000  loss 0.4012   (0.2 s)
+  best (1st) vs random   first player: win 0.9861  tie 0.0012  loss 0.0127   (0.3 s)
+  random (1st) vs best   first player: win 0.0360  tie 0.0036  loss 0.9604   (0.3 s)
+  random vs random       first player: win 0.4370  tie 0.0330  loss 0.5300   (0.3 s)
+pool 4,1,1,1,1,1
+  best vs best           first player: win 0.3968  tie 0.2302  loss 0.3730   (0.1 s)
+  best (1st) vs random   first player: win 0.9955  tie 0.0000  loss 0.0045   (0.1 s)
+  random (1st) vs best   first player: win 0.0439  tie 0.0026  loss 0.9534   (0.1 s)
+  random vs random       first player: win 0.4454  tie 0.0464  loss 0.5082   (0.1 s)
+pool 4,2,1,1,1
+  best vs best           first player: win 0.7452  tie 0.0032  loss 0.2516   (0.4 s)
+  best (1st) vs random   first player: win 0.9967  tie 0.0003  loss 0.0031   (0.4 s)
+  random (1st) vs best   first player: win 0.0606  tie 0.0013  loss 0.9381   (0.4 s)
+  random vs random       first player: win 0.5213  tie 0.0185  loss 0.4602   (0.4 s)
+pool 4,2,2,1
+  best vs best           first player: win 0.7386  tie 0.0772  loss 0.1841   (0.3 s)
+  best (1st) vs random   first player: win 0.9969  tie 0.0000  loss 0.0031   (0.3 s)
+  random (1st) vs best   first player: win 0.0857  tie 0.0017  loss 0.9126   (0.3 s)
+  random vs random       first player: win 0.5833  tie 0.0110  loss 0.4056   (0.3 s)
+pool random:4
+  best vs best           first player: win 0.5134  tie 0.0630  loss 0.4236   (0.5 s)
+  best (1st) vs random   first player: win 0.7068  tie 0.0084  loss 0.2848   (0.6 s)
+  random (1st) vs best   first player: win 0.2396  tie 0.0317  loss 0.7287   (0.7 s)
+  random vs random       first player: win 0.4259  tie 0.0382  loss 0.5359   (0.5 s)
+pool random:5
+  best vs best           first player: win 0.3627  tie 0.2303  loss 0.4070   (1.7 s)
+  best (1st) vs random   first player: win 0.5779  tie 0.0809  loss 0.3412   (1.6 s)
+  random (1st) vs best   first player: win 0.1537  tie 0.1134  loss 0.7330   (1.6 s)
+  random vs random       first player: win 0.2957  tie 0.1902  loss 0.5140   (1.5 s)
+pool random:6
+  best vs best           first player: win 0.3041  tie 0.2876  loss 0.4083   (4.0 s)
+  best (1st) vs random   first player: win 0.4448  tie 0.2153  loss 0.3398   (3.3 s)
+  random (1st) vs best   first player: win 0.0996  tie 0.2189  loss 0.6814   (3.4 s)
+  random vs random       first player: win 0.2000  tie 0.3647  loss 0.4353   (3.1 s)
