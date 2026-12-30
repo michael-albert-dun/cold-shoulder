@@ -5,10 +5,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cold Shoulder</title>
-  <link rel="stylesheet" href="styles.css?v=20261230b">
-  <script src="src/config.js?v=20261230b" defer></script>
-  <script src="src/engine.js?v=20261230b" defer></script>
-  <script src="src/game.js?v=20261230b" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261230d">
+  <script src="src/config.js?v=20261230d" defer></script>
+  <script src="src/engine.js?v=20261230d" defer></script>
+  <script src="src/game.js?v=20261230d" defer></script>
 </head>
 
 <body>
@@ -48,6 +48,15 @@
         </fieldset>
 
         <fieldset>
+          <legend>See ahead</legend>
+          <div class="option-row">
+            <label><input type="radio" name="ahead" value="0"> None</label>
+            <label><input type="radio" name="ahead" value="1"> One tile</label>
+            <label><input type="radio" name="ahead" value="2"> Two tiles</label>
+          </div>
+        </fieldset>
+
+        <fieldset>
           <legend>Opponent</legend>
           <div class="option-row">
             <label><input type="radio" name="opponent" value="clever"> Clever</label>
@@ -79,6 +88,7 @@
           <li>Put it on an empty cell that does not touch a cell of the same colour, corners included.</li>
           <li>If your digit has nowhere to go, you lose. If the board fills, it is a tie.</li>
           <li>A colour with copies left but no legal cell anywhere is dead: whoever draws one loses.</li>
+          <li>With "see ahead" on, the small tiles show what comes next, in order.</li>
           <li>In the fully random version there is no pool: every digit is a fresh draw from the colours.</li>
         </ul>
         <div class="example-columns" aria-label="Examples">
@@ -100,6 +110,7 @@
 
       <div id="turn-strip" class="turn-strip" aria-live="polite">
         <span id="dealt-swatch" class="dealt-swatch" aria-hidden="true"></span>
+        <span id="upcoming" class="upcoming" role="img" hidden></span>
         <span id="turn-text" class="turn-text"></span>
       </div>
 

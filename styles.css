@@ -361,7 +361,9 @@ h1 {
 
 .board {
   display: grid;
-  grid-template-columns: repeat(var(--n, 4), 1fr);
+  /* Rows are fixed too: left to size themselves, rows holding numbers grow taller than empty ones. */
+  grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--n, 4), minmax(0, 1fr));
   gap: 5px;
   width: min(100%, 400px);
   aspect-ratio: 1;
@@ -373,6 +375,7 @@ h1 {
   display: grid;
   place-items: center;
   min-width: 0;
+  min-height: 0;
   padding: 0;
   border: 2px solid var(--tile-border);
   border-radius: var(--tile-radius, 18px);
@@ -592,5 +595,51 @@ h1 {
 
   .tile.is-refused {
     animation: none;
+  }
+}
+
+/* The digits still to come, smaller than the one in hand. The width is fixed for two, so the text does not shift. */
+.upcoming {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  width: 52px;
+}
+
+.upcoming[hidden] {
+  display: none;
+}
+
+.next-swatch {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid rgba(41, 52, 61, 0.35);
+  border-radius: 7px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* Narrow phones: stack the tiles to come, and pack the pool counts so that six stay on one row. */
+@media (max-width: 420px) {
+  .upcoming {
+    flex-direction: column;
+    width: 24px;
+  }
+
+  .pool {
+    gap: 4px;
+  }
+
+  .chip {
+    gap: 2px;
+    padding: 2px 4px 2px 2px;
+    font-size: 0.75rem;
+  }
+
+  .chip .dot {
+    width: 18px;
+    height: 18px;
   }
 }

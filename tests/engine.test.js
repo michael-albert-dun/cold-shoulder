@@ -144,3 +144,15 @@ test("rules: legal cells, draws and dead colours", () => {
   for (let k = 1; k <= 5; k += 1) assert.ok(Math.abs(c2[k] / 50000 - 0.2) < 0.01);
   assert.equal(CS.isOver(free), false);
 });
+
+test("sampling takes visible digits into account", () => {
+  // 2x2 cells all touch, so the colours must all differ. Two cells are filled with 1 and 2; we hold a 3, and the
+  // opponent can be seen to hold a 1, which has nowhere to go: every placement wins.
+  const setup = CS.makeSetup(2, [2, 2, 2]);
+  const s = CS.newState(setup);
+  CS.place(s, 0, 1);
+  CS.place(s, 1, 2);
+  const solver = CS.createSolver(setup);
+  const r = solver.chooseSample(s, 3, lcg(9), 200, [1]);
+  assert.equal(r.mean, 1);
+});

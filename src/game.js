@@ -23,6 +23,7 @@ const elements = {
   pool: document.querySelector("#pool"),
   dealtSwatch: document.querySelector("#dealt-swatch"),
   turnText: document.querySelector("#turn-text"),
+  upcoming: document.querySelector("#upcoming"),
   result: document.querySelector("#result"),
   newButton: document.querySelector("#new-button"),
   tally: document.querySelector("#tally"),
@@ -39,6 +40,7 @@ const state = {
   youSide: 0, // which side (0 = moves first) the person at the screen plays when the opponent is a computer
   mover: 0,
   dealt: 0,
+  queue: [], // the visible digits, the current mover's first; settings.ahead of them follow it
   legal: [],
   lastCell: -1,
   thinking: false,
@@ -70,6 +72,7 @@ function sanitize(raw) {
   s.colours = Math.min(MAX_COLOURS, Math.max(3, Math.round(Number(s.colours)) || DEFAULT_SETTINGS.colours));
   if (!["clever", "random", "human"].includes(s.opponent)) s.opponent = "clever";
   if (!["me", "opp", "alternate"].includes(s.first)) s.first = "me";
+  s.ahead = [0, 1, 2].includes(Number(s.ahead)) ? Number(s.ahead) : 0;
   s.numbers = !!s.numbers;
   s.hints = !!s.hints;
   return s;
@@ -84,6 +87,7 @@ function settingsFromUrl() {
   if (p.has("colours")) o.colours = Number(p.get("colours"));
   if (p.has("opponent")) o.opponent = p.get("opponent");
   if (p.has("first")) o.first = p.get("first");
+  if (p.has("ahead")) o.ahead = Number(p.get("ahead"));
   if (p.has("numbers")) o.numbers = p.get("numbers") === "1";
   if (p.has("hints")) o.hints = p.get("hints") !== "0";
   return o;
@@ -158,7 +162,7 @@ function solverFor(setup) {
 
 function tallyKey() {
   const s = state.settings;
-  return [s.size, s.mode, s.mode === "pool" ? s.pool : s.colours, s.opponent].join("|");
+  return [s.size, s.mode, s.mode === "pool" ? s.pool : s.colours, s.opponent, s.ahead].join("|");
 }
 
 function startGame() {
@@ -175,6 +179,7 @@ function startGame() {
   state.gameNumber += 1;
   state.mover = 0;
   state.dealt = 0;
+  state.queue = [];
   state.legal = [];
   state.lastCell = -1;
   state.thinking = false;
@@ -185,8 +190,22 @@ function startGame() {
     state.tally = { key: tallyKey(), sides: [0, 0], you: 0, opp: 0, ties: 0 };
   }
   buildBoard();
+  fillQueue();
   render();
   dealNext();
+}
+
+// Draw until the current digit and the ones to be seen after it are all showing, or the pool has no more.
+function fillQueue() {
+  while (state.queue.length <= state.settings.ahead) {
+    const bag = CS.copyState(state.game); // what is neither on the board nor already showing
+    if (bag.setup.counts) {
+      for (const k of state.queue) bag.rem[k] -= 1;
+    }
+    const k = CS.drawColour(bag, Math.random);
+    if (!k) return;
+    state.queue.push(k);
+  }
 }
 
 function dealNext() {
@@ -195,7 +214,7 @@ function dealNext() {
     finish(null, CS.emptyCount(state.game.board) === 0 ? "full" : "pool");
     return;
   }
-  state.dealt = CS.drawColour(state.game, Math.random);
+  state.dealt = state.queue[0];
   state.legal = CS.legalCells(state.game, state.dealt);
   state.refusal = "";
   if (state.legal.length === 0) {
@@ -216,7 +235,7 @@ function computerMove() {
   const k = state.dealt;
   let move;
   if (state.settings.opponent === "clever") {
-    move = state.solver.chooseMove(state.game, k, { exactLimit: EXACT_EMPTIES, playouts: SAMPLE_PLAYOUTS });
+    move = state.solver.chooseMove(state.game, k, { exactLimit: EXACT_EMPTIES, playouts: SAMPLE_PLAYOUTS, upcoming: state.queue.slice(1) });
   } else {
     move = CS.chooseRandom(state.game, k, Math.random);
   }
@@ -226,6 +245,8 @@ function computerMove() {
 function applyMove(cell) {
   CS.place(state.game, cell, state.dealt);
   state.lastCell = cell;
+  state.queue.shift();
+  fillQueue();
   state.mover ^= 1;
   state.dealt = 0;
   state.legal = [];
@@ -349,7 +370,27 @@ function renderPool() {
   }
 }
 
+// Small swatches for the digits that follow the current one, in the order they will be played.
+function renderUpcoming() {
+  const box = elements.upcoming;
+  box.textContent = "";
+  box.hidden = state.settings.ahead === 0;
+  if (box.hidden || state.over) return;
+  const names = [];
+  for (const k of state.queue.slice(1)) {
+    const swatch = document.createElement("span");
+    swatch.className = "next-swatch";
+    swatchStyle(swatch, k);
+    swatch.textContent = state.settings.numbers ? String(state.colours[k].number) : "";
+    names.push(state.colours[k].name);
+    box.appendChild(swatch);
+  }
+  box.title = names.length ? `Then: ${names.join(", ")}` : "";
+  box.setAttribute("aria-label", box.title);
+}
+
 function renderTurn() {
+  renderUpcoming();
   const swatch = elements.dealtSwatch;
   const text = elements.turnText;
   if (state.dealt) {
@@ -453,6 +494,7 @@ function renderSettings() {
   }
   document.querySelectorAll('input[name="mode"]').forEach((i) => { i.checked = i.value === s.mode; });
   document.querySelectorAll('input[name="opponent"]').forEach((i) => { i.checked = i.value === s.opponent; });
+  document.querySelectorAll('input[name="ahead"]').forEach((i) => { i.checked = Number(i.value) === s.ahead; });
   document.querySelectorAll('input[name="first"]').forEach((i) => {
     i.checked = i.value === s.first;
     i.disabled = s.opponent === "human";
@@ -569,6 +611,7 @@ function wireSettings() {
     changeSettings({ size, pool: DEFAULT_POOL[size] });
   });
   document.querySelectorAll('input[name="mode"]').forEach((i) => i.addEventListener("change", () => changeSettings({ mode: i.value })));
+  document.querySelectorAll('input[name="ahead"]').forEach((i) => i.addEventListener("change", () => changeSettings({ ahead: Number(i.value) })));
   document.querySelectorAll('input[name="opponent"]').forEach((i) => i.addEventListener("change", () => changeSettings({ opponent: i.value })));
   document.querySelectorAll('input[name="first"]').forEach((i) => i.addEventListener("change", () => changeSettings({ first: i.value })));
   elements.poolSelect.addEventListener("change", () => {

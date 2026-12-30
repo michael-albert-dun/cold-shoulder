@@ -3,14 +3,15 @@
 const GAME_TITLE = "Cold Shoulder";
 const BOARD_SIZES = [3, 4];
 const DEFAULT_SIZE = 4;
-const STORAGE_KEY = "coldshoulder.settings.v1";
+const STORAGE_KEY = "coldshoulder.settings.v2";
 
 // Preset digit pools (copies of each colour; the board has size * size cells). Every preset can fill its board.
+// A pool may be bigger than the board, like the default four of each of six colours.
 const PROFILES = {
   3: ["3,3,2,1", "4,2,2,1", "3,2,2,1,1", "3,3,1,1,1", "2,2,2,2,1", "2,2,2,1,1,1", "4,2,1,1,1", "3,2,1,1,1,1", "4,1,1,1,1,1"],
-  4: ["3,3,3,3,2,2", "4,4,4,4", "4,4,4,2,2", "4,3,3,3,3", "3,3,3,3,3,1", "3,3,3,2,2,2,1", "3,3,2,2,2,2,2", "2,2,2,2,2,2,2,2"],
+  4: ["4,4,4,4,4,4", "3,3,3,3,2,2", "4,4,4,4", "4,4,4,2,2", "4,3,3,3,3", "3,3,3,3,3,1", "3,3,3,2,2,2,1", "3,3,2,2,2,2,2", "2,2,2,2,2,2,2,2"],
 };
-const DEFAULT_POOL = { 3: "3,3,2,1", 4: "3,3,3,3,2,2" };
+const DEFAULT_POOL = { 3: "3,3,2,1", 4: "4,4,4,4,4,4" };
 const RANDOM_COLOUR_CHOICES = [4, 5, 6, 7, 8];
 const MAX_COLOURS = 9;
 
@@ -36,6 +37,7 @@ const DEFAULT_SETTINGS = {
   colours: 6, // number of colours in the fully random version
   opponent: "clever", // "clever", "random" or "human" (pass and play)
   first: "me", // "me", "opp" or "alternate"
+  ahead: 0, // how many tiles after the current one both players can see: 0, 1 or 2
   numbers: false,
   hints: true,
 };

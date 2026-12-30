@@ -388,7 +388,8 @@ const ColdShoulder = (() => {
     const pb = new Int8Array(cells);
     const pr = new Int16Array(K + 1);
     const legal = new Int16Array(cells);
-    function playout(rand) {
+    // `known` lists the colours of the next turns, when they can be seen; after those the draws are random.
+    function playout(rand, known) {
       let e = 0;
       for (let c = 0; c < cells; c += 1) if (pb[c] === 0) e += 1;
       let total = 0;
@@ -396,10 +397,13 @@ const ColdShoulder = (() => {
         for (let k = 1; k <= K; k += 1) total += pr[k];
       }
       let turn = 1;
+      let seen = 0;
       for (;;) {
         if (e === 0 || (finite && total === 0)) return 0;
         let k;
-        if (finite) {
+        if (known && seen < known.length) {
+          k = known[seen++];
+        } else if (finite) {
           let r = rand() * total;
           k = K;
           for (let j = 1; j <= K; j += 1) {
@@ -438,7 +442,7 @@ const ColdShoulder = (() => {
     }
 
     // Monte Carlo choice for positions too big to solve: the same number of random playouts after each legal cell.
-    function chooseSample(state, k, rand, playouts) {
+    function chooseSample(state, k, rand, playouts, known) {
       const cand = legalCells(state, k);
       if (cand.length === 0) {
         return null;
@@ -454,7 +458,7 @@ const ColdShoulder = (() => {
           pr.set(state.rem);
           pb[c] = k;
           if (finite) pr[k] -= 1;
-          sum += playout(rand);
+          sum += playout(rand, known);
         }
         const mean = sum / per;
         means.push({ cell: c, mean });
@@ -474,11 +478,13 @@ const ColdShoulder = (() => {
       const exactLimit = opts.exactLimit === undefined ? 9 : opts.exactLimit;
       const playouts = opts.playouts || 24000;
       const e = emptyCount(state.board);
-      if (e <= exactLimit) {
+      // The exact solver treats every later digit as unseen, so it is not used when some are visible.
+      const known = opts.upcoming && opts.upcoming.length ? opts.upcoming : null;
+      if (e <= exactLimit && !known) {
         const r = chooseExact(state, k, rand);
         return r && { cell: r.cell, method: "exact", w: r.w, t: r.t, l: r.l };
       }
-      const r = chooseSample(state, k, rand, playouts);
+      const r = chooseSample(state, k, rand, playouts, known);
       return r && { cell: r.cell, method: "sampled", mean: r.mean };
     }
 

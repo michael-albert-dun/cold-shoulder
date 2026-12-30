@@ -8,8 +8,8 @@ the same colour.
 - If the board fills, it is a tie.
 - A colour with copies left but no legal cell anywhere is dead: whoever draws one loses.
 
-The default is the 4x4 board with the pool 3,3,3,3,2,2 (four colours with three copies and two with two), in six
-colours chosen to stay apart for colour-blind players. 3x3 is available, as are other pools, a custom pool, and a fully random
+The default is the 4x4 board with a bag of four each of six colours (pool 4,4,4,4,4,4), in colours chosen to stay
+apart for colour-blind players. "See ahead" (none by default, one or two) shows both players the tiles that come next. 3x3 is available, as are other pools, a custom pool, and a fully random
 version where every digit is a fresh uniform draw from a fixed number of colours. Opponents: clever, random, or a
 second person at the same screen.
 
@@ -23,9 +23,9 @@ Then open <http://127.0.0.1:4177/>.
 
 ## Settings and URL parameters
 
-Settings are kept in `localStorage` (`coldshoulder.settings.v1`). URL parameters override them:
+Settings are kept in `localStorage` (`coldshoulder.settings.v2`). URL parameters override them:
 `size=3|4`, `pool=3,3,3,3,2,2`, `mode=pool|random`, `colours=6` (fully random), `opponent=clever|random|human`,
-`first=me|opp|alternate`, `numbers=1`, `hints=0`.
+`first=me|opp|alternate`, `ahead=0|1|2`, `numbers=1`, `hints=0`.
 
 ## The clever opponent
 
@@ -33,7 +33,8 @@ Settings are kept in `localStorage` (`coldshoulder.settings.v1`). URL parameters
 equal cells broken at random. With 8 or fewer empty cells it solves the position exactly (expectimax over the random
 draw, memoised up to the 8 board symmetries and relabelling of interchangeable colours). Above that it picks the cell
 with the best average over 24,000 random playouts, which loses well under 0.01 of score per move against exact play in
-the calibration runs. Constants are at the end of `src/config.js`.
+the calibration runs. When tiles can be seen ahead it uses playouts throughout, starting each with the
+visible tiles; its strength in that case (and with the default bag) has not been measured. Constants are at the end of `src/config.js`.
 
 ## Tests and experiments
 
