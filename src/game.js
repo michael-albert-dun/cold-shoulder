@@ -118,29 +118,12 @@ function luminance(hex) {
   return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
 }
 
-// Bright colours go to the colours with the most copies, in order; the (at most two) colours with the fewest copies
-// become light and dark grey when they have two copies or fewer and fewer than the biggest colour.
+// Colour k of the pool takes the k-th entry of TILE_COLOURS.
 function assignColours(counts) {
-  const K = counts.length;
-  const maxCount = Math.max(...counts);
-  const small = [];
-  for (let i = 0; i < K; i += 1) {
-    if (counts[i] <= 2 && counts[i] < maxCount) small.push(i);
-  }
-  const greyIndices = small.slice(-2);
-  const palette = new Array(K);
-  greyIndices.forEach((i, j) => {
-    palette[i] = GREY_COLOURS[greyIndices.length === 1 ? 0 : j];
-  });
-  let bright = 0;
-  let spareGrey = greyIndices.length === 1 ? 1 : greyIndices.length === 2 ? 2 : 0;
-  for (let i = 0; i < K; i += 1) {
-    if (palette[i]) continue;
-    palette[i] = bright < BRIGHT_COLOURS.length ? BRIGHT_COLOURS[bright++] : GREY_COLOURS[spareGrey++];
-  }
   const result = [null];
-  palette.forEach((c, i) => {
-    result.push({ name: c.name, fill: c.fill, ink: luminance(c.fill) > 0.35 ? "#29343d" : "#ffffff", number: i + 1 });
+  counts.forEach((count, i) => {
+    const c = TILE_COLOURS[i];
+    result.push({ name: c.name, fill: c.fill, ink: luminance(c.fill) > 0.27 ? "#1d262d" : "#ffffff", number: i + 1 });
   });
   return result;
 }
@@ -543,14 +526,32 @@ function togglePanel(panel, button, other, otherButton) {
   }
 }
 
+function closePanels() {
+  elements.settingsPanel.hidden = true;
+  elements.infoPanel.hidden = true;
+  elements.settingsButton.setAttribute("aria-expanded", "false");
+  elements.infoButton.setAttribute("aria-expanded", "false");
+}
+
+// A click outside an open panel closes it and does nothing else, so that dismissing a panel can never place a tile.
+// (Capture phase: this runs before the clicked element's own handler.)
+function onOutsideClick(e) {
+  if (elements.settingsPanel.hidden && elements.infoPanel.hidden) return;
+  const own = [elements.settingsPanel, elements.infoPanel, elements.settingsButton, elements.infoButton];
+  if (own.some((node) => node.contains(e.target))) return;
+  closePanels();
+  e.stopPropagation();
+  e.preventDefault();
+}
+
 function buildExamples() {
-  const orange = BRIGHT_COLOURS[0];
+  const sample = TILE_COLOURS[0];
   for (const [id, target, mark] of [["#example-valid", 8, "\u2713"], ["#example-invalid", 4, "\u2715"]]) {
     const grid = document.querySelector(id);
     for (let i = 0; i < 9; i += 1) {
       const tile = document.createElement("span");
       tile.className = "mini-tile";
-      if (i === 0) tile.style.background = orange.fill;
+      if (i === 0) tile.style.background = sample.fill;
       if (i === target) {
         tile.classList.add("is-target");
         tile.textContent = mark;
@@ -601,12 +602,10 @@ function wireSettings() {
     if (e.key === "n" || e.key === "N") startGame();
     else if (e.key === "i" || e.key === "I") elements.infoButton.click();
     else if (e.key === "Escape") {
-      elements.settingsPanel.hidden = true;
-      elements.infoPanel.hidden = true;
-      elements.settingsButton.setAttribute("aria-expanded", "false");
-      elements.infoButton.setAttribute("aria-expanded", "false");
+      closePanels();
     }
   });
+  document.addEventListener("click", onOutsideClick, true);
 }
 
 state.settings = loadSettings();

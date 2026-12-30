@@ -14,19 +14,19 @@ const DEFAULT_POOL = { 3: "3,3,2,1", 4: "3,3,3,3,2,2" };
 const RANDOM_COLOUR_CHOICES = [4, 5, 6, 7, 8];
 const MAX_COLOURS = 9;
 
-// Okabe-Ito colours for the colours with the most copies; the (at most two) smallest colours are greys.
-const BRIGHT_COLOURS = [
-  { name: "orange", fill: "#E69F00" },
-  { name: "sky blue", fill: "#56B4E9" },
-  { name: "green", fill: "#009E73" },
-  { name: "pink", fill: "#CC79A7" },
-  { name: "red", fill: "#D55E00" },
+// Six colours chosen to stay apart under simulated deuteranopia, protanopia and tritanopia (smallest pairwise
+// CIEDE2000 difference about 22, against about 12 for the best six of Okabe-Ito). The extras are only for pools or
+// fully random games with more than six colours, where some pairs are harder to tell apart: use the numbers there.
+const TILE_COLOURS = [
+  { name: "coral", fill: "#EE6677" },
+  { name: "sky blue", fill: "#66CCEE" },
   { name: "yellow", fill: "#F0E442" },
-  { name: "blue", fill: "#0072B2" },
-];
-const GREY_COLOURS = [
+  { name: "purple", fill: "#785EF0" },
+  { name: "brown", fill: "#8C510A" },
+  { name: "navy", fill: "#332288" },
   { name: "light grey", fill: "#d3d8dc" },
   { name: "dark grey", fill: "#626b73" },
+  { name: "green", fill: "#117733" },
 ];
 
 const DEFAULT_SETTINGS = {

@@ -8,8 +8,8 @@ the same colour.
 - If the board fills, it is a tie.
 - A colour with copies left but no legal cell anywhere is dead: whoever draws one loses.
 
-The default is the 4x4 board with the pool 3,3,3,3,2,2 (four colours with three copies, shown bright, and two with
-two copies, shown light and dark grey). 3x3 is available, as are other pools, a custom pool, and a fully random
+The default is the 4x4 board with the pool 3,3,3,3,2,2 (four colours with three copies and two with two), in six
+colours chosen to stay apart for colour-blind players. 3x3 is available, as are other pools, a custom pool, and a fully random
 version where every digit is a fresh uniform draw from a fixed number of colours. Opponents: clever, random, or a
 second person at the same screen.
 

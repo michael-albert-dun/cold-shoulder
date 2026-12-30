@@ -404,30 +404,17 @@ h1 {
   box-shadow: 0 9px 22px rgba(45, 62, 76, 0.14);
 }
 
+/* A faint wash of the dealt colour, with a darker border so that even the pale ones show. */
 .tile.is-legal {
   cursor: pointer;
-  border-color: var(--accent);
-}
-
-/* A small dot of the dealt colour with a dark rim, so that the pale greys read against a pale board. */
-.tile.is-legal::before {
-  content: "";
-  width: 26%;
-  height: 26%;
-  border: 2px solid rgba(41, 52, 61, 0.55);
-  border-radius: 50%;
-  background: var(--dealt);
-  transition: width 140ms ease, height 140ms ease;
+  border-color: color-mix(in srgb, var(--dealt) 70%, #29343d);
+  background: color-mix(in srgb, var(--dealt) 20%, var(--tile));
 }
 
 .tile.is-legal:hover {
   transform: translateY(-2px);
+  background: color-mix(in srgb, var(--dealt) 38%, var(--tile));
   box-shadow: 0 13px 28px rgba(45, 62, 76, 0.13);
-}
-
-.tile.is-legal:hover::before {
-  width: 52%;
-  height: 52%;
 }
 
 .tile.is-playable {
@@ -599,7 +586,6 @@ h1 {
 
 @media (prefers-reduced-motion: reduce) {
   .tile,
-  .tile.is-legal::before,
   .title-hint::after {
     transition: none;
   }
