@@ -499,7 +499,129 @@ const ColdShoulder = (() => {
     return { cell: cells[Math.floor((rand || Math.random)() * cells.length)], method: "random" };
   }
 
+  // ---- choose from three -------------------------------------------------------------------------------------
+  // Here the mover picks any colour showing in a shared row, and the row is then topped up by one draw.
+  // state.rem counts every tile not yet on the board, so what can still be drawn is rem less what is showing.
+
+  const playable = (state, row) => Array.from(new Set(row.filter(Boolean)));
+
+  function choiceMoves(state, row) {
+    const moves = [];
+    for (const k of playable(state, row)) {
+      for (const cell of legalCells(state, k)) moves.push({ colour: k, cell });
+    }
+    return moves;
+  }
+
+  function bagWithout(state, row) {
+    const bag = copyState(state);
+    if (bag.setup.counts) {
+      for (const k of row) if (k) bag.rem[k] -= 1;
+    }
+    return bag;
+  }
+
+  // Exact value for the mover (+1 win, 0 tie, -1 loss, in expectation). Only for nearly full or 3x3 boards.
+  function choiceValue(state, row, memo = new Map()) {
+    const g = geometry(state.setup.n);
+    const showing = row.filter(Boolean).sort();
+    if (emptyCount(state.board) === 0 || showing.length === 0) return 0;
+    let key = null;
+    for (const perm of g.syms) {
+      let s = "";
+      for (let i = 0; i < g.cells; i += 1) s += state.board[perm[i]];
+      if (key === null || s < key) key = s;
+    }
+    key += `|${state.rem.join()}|${showing.join()}`;
+    const hit = memo.get(key);
+    if (hit !== undefined) return hit;
+    const moves = choiceMoves(state, showing);
+    let best = -1;
+    for (const m of moves) {
+      const score = choiceAfter(state, showing, m, memo);
+      if (score > best) best = score;
+      if (best >= 1) break;
+    }
+    memo.set(key, best);
+    return best;
+  }
+
+  // Value to the mover of making move m, averaged over the draw that tops the row up.
+  function choiceAfter(state, row, m, memo) {
+    const next = copyState(state);
+    place(next, m.cell, m.colour);
+    const left = row.slice();
+    left.splice(left.indexOf(m.colour), 1);
+    const bag = bagWithout(next, left);
+    let total = 0;
+    let sum = 0;
+    for (let k = 1; k <= state.setup.K; k += 1) {
+      const weight = state.setup.counts ? bag.rem[k] : 1;
+      if (!weight) continue;
+      total += weight;
+      sum -= weight * choiceValue(next, left.concat(k), memo);
+    }
+    return total ? sum / total : -choiceValue(next, left, memo);
+  }
+
+  // One game of random moves from a position, scored for the side about to move.
+  function choicePlayout(state, row, rand) {
+    let turn = 1;
+    for (;;) {
+      if (emptyCount(state.board) === 0 || !row.some(Boolean)) return 0;
+      const moves = choiceMoves(state, row);
+      if (moves.length === 0) return -turn;
+      const m = moves[Math.floor(rand() * moves.length)];
+      place(state, m.cell, m.colour);
+      const slot = row.indexOf(m.colour);
+      row[slot] = 0;
+      row[slot] = drawColour(bagWithout(state, row), rand);
+      turn = -turn;
+    }
+  }
+
+  // The computer's move: exact once few cells are empty, otherwise the best average over random playouts.
+  function chooseChoice(state, row, options) {
+    const opts = options || {};
+    const rand = opts.rand || Math.random;
+    const exactLimit = opts.exactLimit === undefined ? 4 : opts.exactLimit;
+    const moves = choiceMoves(state, row);
+    if (moves.length === 0) return null;
+    const exact = emptyCount(state.board) <= exactLimit;
+    const per = Math.max(20, Math.floor((opts.playouts || 6000) / moves.length));
+    const memo = new Map();
+    let best = [];
+    let bestScore = -Infinity;
+    for (const m of moves) {
+      let score = 0;
+      if (exact) {
+        score = choiceAfter(state, row.filter(Boolean), m, memo);
+      } else {
+        for (let i = 0; i < per; i += 1) {
+          const next = copyState(state);
+          place(next, m.cell, m.colour);
+          const left = row.slice();
+          const slot = left.indexOf(m.colour);
+          left[slot] = 0;
+          left[slot] = drawColour(bagWithout(next, left), rand);
+          score -= choicePlayout(next, left, rand);
+        }
+        score /= per;
+      }
+      if (score > bestScore + 1e-12) {
+        bestScore = score;
+        best = [m];
+      } else if (score >= bestScore - 1e-12) {
+        best.push(m);
+      }
+    }
+    return { ...best[Math.floor(rand() * best.length)], score: bestScore, method: exact ? "exact" : "sampled" };
+  }
+
   return {
+    choiceMoves,
+    choiceValue,
+    chooseChoice,
     geometry,
     makeSetup,
     newState,

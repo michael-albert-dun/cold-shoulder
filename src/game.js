@@ -25,6 +25,8 @@ const elements = {
   dealtSwatch: document.querySelector("#dealt-swatch"),
   turnText: document.querySelector("#turn-text"),
   upcoming: document.querySelector("#upcoming"),
+  choiceRow: document.querySelector("#choice-row"),
+  aheadSet: document.querySelector("#ahead-set"),
   result: document.querySelector("#result"),
   newButton: document.querySelector("#new-button"),
   tally: document.querySelector("#tally"),
@@ -42,6 +44,8 @@ const state = {
   mover: 0,
   dealt: 0,
   queue: [], // the visible digits, the current mover's first; settings.ahead of them follow it
+  row: [], // choice of three: the colours showing, 0 for a slot the pool could not refill
+  selected: null, // choice of three: the index in the row of the tile picked up
   legal: [],
   lastCell: -1,
   thinking: false,
@@ -73,6 +77,7 @@ function sanitize(raw) {
   s.colours = Math.min(MAX_COLOURS, Math.max(3, Math.round(Number(s.colours)) || DEFAULT_SETTINGS.colours));
   if (!["clever", "random", "human"].includes(s.opponent)) s.opponent = "clever";
   if (!["me", "opp", "alternate"].includes(s.first)) s.first = "me";
+  if (!["one", "three"].includes(s.deal)) s.deal = "one";
   s.ahead = [0, 1, 2].includes(Number(s.ahead)) ? Number(s.ahead) : 0;
   s.numbers = !!s.numbers;
   s.hints = !!s.hints;
@@ -89,6 +94,7 @@ function settingsFromUrl() {
   if (p.has("colours")) o.colours = Number(p.get("colours"));
   if (p.has("opponent")) o.opponent = p.get("opponent");
   if (p.has("first")) o.first = p.get("first");
+  if (p.has("deal")) o.deal = p.get("deal");
   if (p.has("ahead")) o.ahead = Number(p.get("ahead"));
   if (p.has("numbers")) o.numbers = p.get("numbers") === "1";
   if (p.has("hints")) o.hints = p.get("hints") !== "0";
@@ -165,7 +171,7 @@ function solverFor(setup) {
 
 function tallyKey() {
   const s = state.settings;
-  return [s.size, s.mode, s.mode === "pool" ? s.pool : s.colours, s.opponent, s.ahead].join("|");
+  return [s.size, s.mode, s.mode === "pool" ? s.pool : s.colours, s.opponent, s.deal, s.deal === "one" ? s.ahead : ""].join("|");
 }
 
 function startGame() {
@@ -175,7 +181,7 @@ function startGame() {
   state.setup = counts ? CS.makeSetup(s.size, counts) : CS.makeSetup(s.size, null, s.colours);
   state.game = CS.newState(state.setup);
   state.colours = assignColours(counts || new Array(s.colours).fill(1));
-  state.solver = s.opponent === "clever" ? solverFor(state.setup) : null;
+  state.solver = s.opponent === "clever" && s.deal === "one" ? solverFor(state.setup) : null;
   if (s.first === "me") state.youSide = 0;
   else if (s.first === "opp") state.youSide = 1;
   else state.youSide = state.gameNumber % 2;
@@ -183,6 +189,8 @@ function startGame() {
   state.mover = 0;
   state.dealt = 0;
   state.queue = [];
+  state.row = s.deal === "three" ? [0, 0, 0] : [];
+  state.selected = null;
   state.legal = [];
   state.lastCell = -1;
   state.thinking = false;
@@ -193,9 +201,25 @@ function startGame() {
     state.tally = { key: tallyKey(), sides: [0, 0], you: 0, opp: 0, ties: 0 };
   }
   buildBoard();
-  fillQueue();
+  if (isChoice()) fillRow();
+  else fillQueue();
   render();
   dealNext();
+}
+
+function isChoice() {
+  return state.settings.deal === "three";
+}
+
+function fillRow() {
+  for (let i = 0; i < state.row.length; i += 1) {
+    if (state.row[i]) continue;
+    const bag = CS.copyState(state.game);
+    if (bag.setup.counts) {
+      for (const k of state.row) if (k) bag.rem[k] -= 1;
+    }
+    state.row[i] = CS.drawColour(bag, Math.random);
+  }
 }
 
 // Draw until the current digit and the ones to be seen after it are all showing, or the pool has no more.
@@ -217,6 +241,18 @@ function dealNext() {
     finish(null, CS.emptyCount(state.game.board) === 0 ? "full" : "pool");
     return;
   }
+  if (isChoice()) {
+    state.selected = null;
+    state.dealt = 0;
+    state.legal = [];
+    state.refusal = "";
+    if (CS.choiceMoves(state.game, state.row).length === 0) {
+      finish(state.mover, "stuck");
+      return;
+    }
+    startTurn();
+    return;
+  }
   state.dealt = state.queue[0];
   state.legal = CS.legalCells(state.game, state.dealt);
   state.refusal = "";
@@ -224,6 +260,10 @@ function dealNext() {
     finish(state.mover, "stuck");
     return;
   }
+  startTurn();
+}
+
+function startTurn() {
   state.thinking = !isHuman(state.mover);
   render();
   if (state.thinking) {
@@ -234,7 +274,40 @@ function dealNext() {
   }
 }
 
+// Pick up the tile in slot i: it is then the one that a click on the board places.
+function selectSlot(i) {
+  state.selected = i;
+  state.dealt = i === null ? 0 : state.row[i];
+  state.legal = state.dealt ? CS.legalCells(state.game, state.dealt) : [];
+  state.refusal = "";
+  render();
+}
+
+function onStoneClick(i) {
+  if (state.over || state.thinking || !isHuman(state.mover) || !state.row[i]) return;
+  selectSlot(state.selected === i ? null : i);
+}
+
+function computerChoice() {
+  let move;
+  if (state.settings.opponent === "clever") {
+    move = CS.chooseChoice(state.game, state.row, { exactLimit: CHOICE_EXACT_EMPTIES, playouts: CHOICE_PLAYOUTS });
+  } else {
+    const moves = CS.choiceMoves(state.game, state.row);
+    move = moves[Math.floor(Math.random() * moves.length)];
+  }
+  selectSlot(state.row.indexOf(move.colour));
+  const token = state.token;
+  window.setTimeout(() => {
+    if (token === state.token) applyMove(move.cell);
+  }, AI_SHOW_CHOICE_MS);
+}
+
 function computerMove() {
+  if (isChoice()) {
+    computerChoice();
+    return;
+  }
   const k = state.dealt;
   let move;
   if (state.settings.opponent === "clever") {
@@ -248,8 +321,14 @@ function computerMove() {
 function applyMove(cell) {
   CS.place(state.game, cell, state.dealt);
   state.lastCell = cell;
-  state.queue.shift();
-  fillQueue();
+  if (isChoice()) {
+    state.row[state.selected] = 0;
+    state.selected = null;
+    fillRow();
+  } else {
+    state.queue.shift();
+    fillQueue();
+  }
   state.mover ^= 1;
   state.dealt = 0;
   state.legal = [];
@@ -277,7 +356,8 @@ function finish(loser, reason) {
 }
 
 function onTileClick(cell) {
-  if (state.over || state.thinking || !isHuman(state.mover) || state.dealt === 0) return;
+  if (state.over || state.thinking || !isHuman(state.mover)) return;
+  if (state.dealt === 0) return;
   if (state.game.board[cell] !== 0) return;
   if (!state.legal.includes(cell)) {
     const tile = elements.board.children[cell];
@@ -377,7 +457,7 @@ function renderPool() {
 function renderUpcoming() {
   const box = elements.upcoming;
   box.textContent = "";
-  box.hidden = state.settings.ahead === 0;
+  box.hidden = isChoice() || state.settings.ahead === 0;
   if (box.hidden || state.over) return;
   const names = [];
   for (const k of state.queue.slice(1)) {
@@ -392,8 +472,64 @@ function renderUpcoming() {
   box.setAttribute("aria-label", box.title);
 }
 
+// The three tiles to choose from. An empty slot is one the pool could not refill.
+function renderChoiceRow() {
+  const box = elements.choiceRow;
+  box.hidden = !isChoice();
+  elements.dealtSwatch.hidden = isChoice();
+  if (box.hidden) return;
+  const active = !state.over && !state.thinking && isHuman(state.mover);
+  box.textContent = "";
+  state.row.forEach((k, i) => {
+    const stone = document.createElement("button");
+    stone.type = "button";
+    stone.className = "stone";
+    stone.disabled = !active || !k;
+    stone.setAttribute("aria-pressed", String(state.selected === i));
+    if (k) {
+      swatchStyle(stone, k);
+      stone.textContent = state.settings.numbers ? String(state.colours[k].number) : "";
+      stone.setAttribute("aria-label", state.colours[k].name);
+    } else {
+      stone.classList.add("is-empty");
+      stone.setAttribute("aria-label", "No tile");
+    }
+    stone.addEventListener("click", (e) => {
+      const focused = document.activeElement === e.currentTarget;
+      onStoneClick(i);
+      if (focused) box.children[i].focus(); // the row is rebuilt: keep the keyboard's place
+    });
+    box.appendChild(stone);
+  });
+}
+
+function renderChoiceText() {
+  const text = elements.turnText;
+  text.classList.toggle("visually-hidden", !state.settings.prompts);
+  const who = sideName(state.mover, true);
+  const human2 = state.settings.opponent === "human";
+  if (state.over) {
+    text.textContent = state.outcome.reason === "stuck" ? `${sideName(state.outcome.loser, true)} cannot move` : "Game over";
+    return;
+  }
+  const name = state.dealt ? state.colours[state.dealt].name : "";
+  if (state.thinking) text.textContent = `${who} is choosing\u2026`;
+  else if (name) text.textContent = human2 ? `${who}, place the ${name}` : `Your move: place the ${name}`;
+  else text.textContent = human2 ? `${who}, choose a tile` : "Your move: choose a tile";
+  if (state.refusal) {
+    const small = document.createElement("small");
+    small.textContent = state.refusal;
+    text.appendChild(small);
+  }
+}
+
 function renderTurn() {
+  renderChoiceRow();
   renderUpcoming();
+  if (isChoice()) {
+    renderChoiceText();
+    return;
+  }
   const swatch = elements.dealtSwatch;
   const text = elements.turnText;
   // Switched off, the prompts are only hidden from view: screen readers still announce them.
@@ -452,7 +588,9 @@ function renderResult() {
       headline.textContent = winner === state.youSide ? "You win" : "You lose";
       headline.className = winner === state.youSide ? "win" : "lose";
     }
-    detail.textContent = `${sideName(o.loser, true)} drew ${tileName(o.colour)} and it has nowhere to go.`;
+    detail.textContent = isChoice()
+      ? `${sideName(o.loser, true)} had no tile that could be placed.`
+      : `${sideName(o.loser, true)} drew ${tileName(o.colour)} and it has nowhere to go.`;
   }
   box.append(headline, detail);
 }
@@ -533,6 +671,10 @@ function renderSettings() {
   elements.showNumbers.checked = s.numbers;
   elements.showHints.checked = s.hints;
   elements.showPrompts.checked = s.prompts;
+  document.querySelectorAll('input[name="deal"]').forEach((i) => {
+    i.checked = i.value === s.deal;
+  });
+  elements.aheadSet.hidden = s.deal === "three";
   renderPoolNote(parsePool(isPreset ? s.pool : elements.poolCustom.value));
 }
 
@@ -617,6 +759,7 @@ function wireSettings() {
     changeSettings({ size, pool: DEFAULT_POOL[size] });
   });
   document.querySelectorAll('input[name="mode"]').forEach((i) => i.addEventListener("change", () => changeSettings({ mode: i.value })));
+  document.querySelectorAll('input[name="deal"]').forEach((i) => i.addEventListener("change", () => changeSettings({ deal: i.value })));
   document.querySelectorAll('input[name="ahead"]').forEach((i) => i.addEventListener("change", () => changeSettings({ ahead: Number(i.value) })));
   document.querySelectorAll('input[name="opponent"]').forEach((i) => i.addEventListener("change", () => changeSettings({ opponent: i.value })));
   document.querySelectorAll('input[name="first"]').forEach((i) => i.addEventListener("change", () => changeSettings({ first: i.value })));

@@ -37,6 +37,7 @@ const DEFAULT_SETTINGS = {
   colours: 6, // number of colours in the fully random version
   opponent: "clever", // "clever", "random" or "human" (pass and play)
   first: "me", // "me", "opp" or "alternate"
+  deal: "one", // "one" (the mover is dealt a tile) or "three" (the mover picks from a row of three)
   ahead: 0, // how many tiles after the current one both players can see: 0, 1 or 2
   numbers: false,
   hints: true,
@@ -44,5 +45,8 @@ const DEFAULT_SETTINGS = {
 };
 
 const AI_THINK_MS = 650;
+const AI_SHOW_CHOICE_MS = 450; // how long the computer's chosen tile is marked before it is placed
+const CHOICE_PLAYOUTS = 6000;
+const CHOICE_EXACT_EMPTIES = 4;
 const EXACT_EMPTIES = 8; // the clever opponent solves positions with at most this many empty cells exactly
 const SAMPLE_PLAYOUTS = 24000; // and above that picks the cell with the best score over this many random playouts

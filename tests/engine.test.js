@@ -156,3 +156,32 @@ test("sampling takes visible digits into account", () => {
   const r = solver.chooseSample(s, 3, lcg(9), 200, [1]);
   assert.equal(r.mean, 1);
 });
+
+// Expected scores for the first player under "choose from three" with best play on 3x3 (win less loss), from the
+// independent C++ solver in experiments/hand3 (results/exact-3x3.txt).
+test("choose-from-three values agree with the C++ solver", () => {
+  for (const [counts, score] of [[[3, 3, 2, 1], 0.7302], [[2, 2, 2, 2, 1], -0.5206]]) {
+    const state = CS.newState(CS.makeSetup(3, counts));
+    const memo = new Map();
+    const left = counts.slice();
+    const row = [];
+    let sum = 0;
+    (function deal(p) {
+      if (row.length === 3) {
+        sum += p * CS.choiceValue(state, row, memo);
+        return;
+      }
+      const total = left.reduce((a, b) => a + b);
+      for (let k = 0; k < left.length; k += 1) {
+        if (!left[k]) continue;
+        const weight = left[k] / total;
+        left[k] -= 1;
+        row.push(k + 1);
+        deal(p * weight);
+        row.pop();
+        left[k] += 1;
+      }
+    })(1);
+    assert.ok(Math.abs(sum - score) < 2e-4, `${counts}: ${sum} vs ${score}`);
+  }
+});

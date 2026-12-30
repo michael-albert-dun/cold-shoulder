@@ -5,10 +5,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cold Shoulder</title>
-  <link rel="stylesheet" href="styles.css?v=20261230e">
-  <script src="src/config.js?v=20261230e" defer></script>
-  <script src="src/engine.js?v=20261230e" defer></script>
-  <script src="src/game.js?v=20261230e" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261230f">
+  <script src="src/config.js?v=20261230f" defer></script>
+  <script src="src/engine.js?v=20261230f" defer></script>
+  <script src="src/game.js?v=20261230f" defer></script>
 </head>
 
 <body>
@@ -48,6 +48,14 @@
         </fieldset>
 
         <fieldset>
+          <legend>Tiles</legend>
+          <div class="option-row">
+            <label><input type="radio" name="deal" value="one"> One at a time</label>
+            <label><input type="radio" name="deal" value="three"> Choose from three</label>
+          </div>
+        </fieldset>
+
+        <fieldset id="ahead-set">
           <legend>See ahead</legend>
           <div class="option-row">
             <label><input type="radio" name="ahead" value="0"> None</label>
@@ -89,6 +97,7 @@
           <li>Put it on an empty cell that does not touch a cell of the same colour, corners included.</li>
           <li>If your digit has nowhere to go, you lose. If the board fills, it is a tie.</li>
           <li>A colour with copies left but no legal cell anywhere is dead: whoever draws one loses.</li>
+          <li>With "choose from three", pick any of the three tiles showing and place it; a fresh one is then drawn. You lose if none of the three can be placed.</li>
           <li>With "see ahead" on, the small tiles show what comes next, in order.</li>
           <li>In the fully random version there is no pool: every digit is a fresh draw from the colours.</li>
         </ul>
@@ -112,6 +121,7 @@
       <div id="turn-strip" class="turn-strip" aria-live="polite">
         <span id="dealt-swatch" class="dealt-swatch" aria-hidden="true"></span>
         <span id="upcoming" class="upcoming" role="img" hidden></span>
+        <div id="choice-row" class="choice-row" role="group" aria-label="Tiles to choose from" hidden></div>
         <span id="turn-text" class="turn-text"></span>
       </div>
 

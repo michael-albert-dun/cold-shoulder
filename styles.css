@@ -368,6 +368,47 @@ h1 {
   font-weight: 500;
 }
 
+.choice-row {
+  display: flex;
+  flex: none;
+  gap: 14px;
+  padding: 8px 24px;
+  border: 1px solid rgba(41, 52, 61, 0.14);
+  border-radius: 999px;
+  background: #e9eef1;
+  box-shadow: inset 0 2px 6px rgba(45, 62, 76, 0.1);
+}
+
+.stone {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid rgba(41, 52, 61, 0.28);
+  border-radius: 15px;
+  box-shadow: 0 6px 12px rgba(45, 62, 76, 0.16);
+  font-size: 1.15rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.stone:disabled {
+  cursor: default;
+  opacity: 1; /* the other side's turn must not fade the colours */
+}
+
+.stone[aria-pressed="true"] {
+  outline: 3px solid #29343d;
+  outline-offset: 2px;
+}
+
+.stone.is-empty {
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+}
+
 .board {
   display: grid;
   /* Rows are fixed too: left to size themselves, rows holding numbers grow taller than empty ones. */
