@@ -1,0 +1,32 @@
+846 states; 0 jobs of 500 shuffles already saved, 50760 to do on 6 workers
+1 min: 54/50760 jobs (round 0 of 60), about 15.7 h left; 3/54 best moves settled, 17 where score and P(win) disagree
+10 min: 2307/50760 jobs (round 2 of 60), about 3.5 h left; 125/846 best moves settled, 228 where score and P(win) disagree
+20 min: 4609/50760 jobs (round 5 of 60), about 3.3 h left; 197/846 best moves settled, 218 where score and P(win) disagree
+30 min: 6952/50760 jobs (round 8 of 60), about 3.2 h left; 250/846 best moves settled, 191 where score and P(win) disagree
+40 min: 9345/50760 jobs (round 11 of 60), about 3.0 h left; 275/846 best moves settled, 206 where score and P(win) disagree
+50 min: 11844/50760 jobs (round 14 of 60), about 2.7 h left; 315/846 best moves settled, 202 where score and P(win) disagree
+60 min: 14160/50760 jobs (round 16 of 60), about 2.6 h left; 353/846 best moves settled, 193 where score and P(win) disagree
+70 min: 16494/50760 jobs (round 19 of 60), about 2.4 h left; 368/846 best moves settled, 190 where score and P(win) disagree
+80 min: 18826/50760 jobs (round 22 of 60), about 2.3 h left; 399/846 best moves settled, 185 where score and P(win) disagree
+90 min: 21189/50760 jobs (round 25 of 60), about 2.1 h left; 419/846 best moves settled, 184 where score and P(win) disagree
+100 min: 23447/50760 jobs (round 27 of 60), about 1.9 h left; 428/846 best moves settled, 197 where score and P(win) disagree
+110 min: 25570/50760 jobs (round 30 of 60), about 1.8 h left; 437/846 best moves settled, 200 where score and P(win) disagree
+120 min: 27921/50760 jobs (round 33 of 60), about 1.6 h left; 447/846 best moves settled, 192 where score and P(win) disagree
+130 min: 30128/50760 jobs (round 35 of 60), about 1.5 h left; 461/846 best moves settled, 199 where score and P(win) disagree
+140 min: 32272/50760 jobs (round 38 of 60), about 1.3 h left; 471/846 best moves settled, 206 where score and P(win) disagree
+150 min: 34688/50760 jobs (round 41 of 60), about 1.2 h left; 478/846 best moves settled, 205 where score and P(win) disagree
+160 min: 36827/50760 jobs (round 43 of 60), about 1.0 h left; 479/846 best moves settled, 202 where score and P(win) disagree
+170 min: 38979/50760 jobs (round 46 of 60), about 0.9 h left; 487/846 best moves settled, 208 where score and P(win) disagree
+180 min: 41306/50760 jobs (round 48 of 60), about 0.7 h left; 493/846 best moves settled, 208 where score and P(win) disagree
+190 min: 43474/50760 jobs (round 51 of 60), about 0.5 h left; 502/846 best moves settled, 206 where score and P(win) disagree
+200 min: 45723/50760 jobs (round 54 of 60), about 0.4 h left; 509/846 best moves settled, 204 where score and P(win) disagree
+210 min: 48169/50760 jobs (round 56 of 60), about 0.2 h left; 513/846 best moves settled, 196 where score and P(win) disagree
+220 min: 50231/50760 jobs (round 59 of 60), about 0.0 h left; 518/846 best moves settled, 201 where score and P(win) disagree
+222 min: 50760/50760 jobs (round 60 of 60); 520/846 best moves settled, 197 where score and P(win) disagree
+shuffles per state: at least 30000
+move  states  sampled  settled(score)  settled(win)  the two choices differ (of which settled)
+   1       1        1               1             0  1 (0)
+   2       6        6               4             5  1 (0)
+   3      80       80              47            42  42 (8)
+   4     759      759             468           508  153 (14)
+first move:  a1 -0.0871 (win 42.88%)  b1 -0.1132 (win 41.58%)  b2 -0.0754 (win 42.79%)

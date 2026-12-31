@@ -1,0 +1,16 @@
+0 games already saved, 80000 to play on 6 workers; saving to results/booktest.txt
+1318/80000 games in 1 min, about 60 min left; best score +0.0319; best P(win) -0.0243
+14048/80000 games in 10 min, about 47 min left; best score -0.0009; best P(win) -0.0007
+28457/80000 games in 20 min, about 36 min left; best score +0.0091; best P(win) +0.0078
+42699/80000 games in 30 min, about 26 min left; best score +0.0133; best P(win) +0.0105
+57089/80000 games in 40 min, about 16 min left; best score +0.0097; best P(win) +0.0055
+71532/80000 games in 50 min, about 6 min left; best score +0.0074; best P(win) +0.0012
+80000/80000 games in 56 min; best score +0.0067; best P(win) +0.0028
+
+book by best score (20000 deals): book player's score +0.0067 +- 0.0041
+  moving first  win  50.6% tie   5.9% loss  43.5%
+  moving second win  44.0% tie   6.1% loss  49.8%
+book by best P(win) (20000 deals): book player's score +0.0028 +- 0.0043
+  moving first  win  50.9% tie   3.8% loss  45.3%
+  moving second win  45.0% tie   5.0% loss  50.0%
+score book minus P(win) book, same deals: +0.0040 +- 0.0051
