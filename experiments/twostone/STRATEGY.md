@@ -43,3 +43,17 @@ that keep the win averaged 1% on the first turn, 13% on the second, 23% on the t
 
 Each of these rules, imposed on every second-player turn, loses the win after at least one opening: fill the centre
 first, corners first, outer squares first, never use the fifth colour.
+
+# Four colours: the first player wins, only partly understood
+
+Turns here count the opening single stone as the first.
+
+- Second and third turns are the hard ones: against random replies only about half of the possible turns keep the win.
+- Stay out of the corners on those two turns. There is always a winning turn that adds no corner stone (checked
+  against every reply), though not every such turn wins.
+- A corner touches three squares, so with four colours it never becomes dead.
+- Fourth turn: easy. Place two stones so that the opponent cannot place both of theirs (possible in every one of 3,000
+  sampled games after two good turns).
+
+No complete rule was found. Simple rules about particular squares, limiting the opponent's options and copying by
+rotation or reflection all fail. Checked by `../variants/four.cpp`.
